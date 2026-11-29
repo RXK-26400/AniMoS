@@ -49,7 +49,7 @@ export const useWatchlistStore = defineStore('watchlist', () => {
     }
   }
 
-  // POST เพิ่มรายการใหม่
+  // ADD เพิ่มรายการใหม่
   async function addItem(newItem) {
     try {
       const response = await api.post('/watchlist', newItem)

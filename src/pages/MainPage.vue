@@ -1,8 +1,11 @@
 <template>
   <q-page class="q-pa-lg text-white">
-    <!-- แถบและปุ่มด้านบน -->
+    <!-- แถบ ปุ่มด้านบน ( ADD, EDIT, DELETE, หมวดหมู่ ) -->
     <div class="toolbar">
       <q-btn no-caps unelevated class="tb-btn tb-grey" label="ADD" @click="onAdd" />
+
+      <q-btn no-caps unelevated class="tb-btn" :class="mode === 'edit' ? 'tb-active' : 'tb-grey'"
+        label="EDIT" @click="toggleMode('edit')" />
 
       <q-btn no-caps unelevated class="tb-btn" :class="mode === 'delete' ? 'tb-active' : 'tb-grey'"
         label="Delete" @click="toggleMode('delete')" />
@@ -22,9 +25,11 @@
     <div v-if="store.loading" class="row justify-center q-mt-xl">
       <q-spinner-dots color="primary" size="40px" />
     </div>
+
     <q-banner v-else-if="store.errorMessage" class="bg-red-1 text-negative q-mt-md" rounded>
       {{ store.errorMessage }}
     </q-banner>
+
     <div v-else-if="filteredItems.length === 0" class="text-center q-pa-xl text-grey-5">
       <q-icon name="movie_filter" size="4rem" />
       <div class="text-h6 q-mt-sm">ยังไม่มีรายการ</div>
@@ -33,7 +38,7 @@
     <!-- Grid ของโปสเตอร์ -->
     <div v-else class="poster-grid q-mt-lg">
       <div v-for="item in filteredItems" :key="item.id" class="poster-card"
-        :class="{ clickable: true, 'hover-delete': mode === 'delete' }"
+        :class="{ clickable: true, 'hover-edit': mode === 'edit', 'hover-delete': mode === 'delete' }"
         @click="onCardClick(item)">
         <div class="poster-title ellipsis">{{ item.title }}</div>
         <div class="poster-img">
@@ -48,6 +53,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
+
 import { useWatchlistStore } from '@/stores/watchlist-store'
 import { normalizeLink } from '@/utils/link.js'
 
@@ -57,8 +63,8 @@ const store = useWatchlistStore()
 
 const ALL = 'ทั้งหมด'
 const categories = [ALL, 'ยังไม่ได้ดู', 'กำลังดู', 'ดูจบแล้ว']
-const category = ref('') // แสดงทุกรายการ
-const mode = ref('')     // delete
+const category = ref('') // save ค่าของ categories ที่เลือก
+const mode = ref('')     // '' | 'edit' | 'delete'
 
 const filteredItems = computed(() =>
   category.value && category.value !== ALL
@@ -71,7 +77,7 @@ const selectCategory = (c) => {
   category.value = c
 }
 
-// Delete
+// เปิด/ปิด โหมด EDIT / Delete (กดซ้ำหรือกดอีกปุ่ม = ยกเลิกโหมดเดิม)
 const toggleMode = (m) => {
   mode.value = mode.value === m ? '' : m
 }
@@ -92,8 +98,11 @@ const openLink = (item) => {
   }
 }
 
+// คลิกโปสเตอร์: โหมด EDIT -> ไปหน้าแก้ไข, โหมด Delete -> ถามลบ, ปกติ -> เปิด link
 const onCardClick = (item) => {
-  if (mode.value === 'delete') {
+  if (mode.value === 'edit') {
+    router.push({ name: 'edit', params: { id: item.id } })
+  } else if (mode.value === 'delete') {
     confirmDelete(item)
   } else {
     openLink(item)
@@ -122,7 +131,7 @@ onMounted(() => store.fetchAll())
 </script>
 
 <style scoped>
-.toolbar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.toolbar { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; }
 .tb-btn { height: 64px; border-radius: 16px; font-size: 1.5rem; color: #fff; }
 .tb-grey { background: #343b4d; }
 .tb-active { background: #c0462d; }
@@ -134,6 +143,7 @@ onMounted(() => store.fetchAll())
 .poster-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 .clickable { cursor: pointer; }
+.hover-edit:hover { outline: 3px solid #5ce1e6; }
 .hover-delete:hover { outline: 3px solid #e5533a; }
 
 @media (max-width: 1200px) { .poster-grid { grid-template-columns: repeat(3, 1fr); } }

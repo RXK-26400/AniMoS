@@ -1,9 +1,8 @@
-<!-- src/pages/FormPage.vue -->
-<!-- หน้าเพิ่มเรื่องใหม่ (/add) -->
+<!-- หน้าเพิ่ม (/add) และแก้ไข (/edit/:id) ใช้ฟอร์มเดียวกัน -->
 <template>
   <q-page padding class="text-white">
     <q-card dark flat class="form-card q-pa-lg">
-      <div class="text-h5 q-mb-lg">เพิ่มเรื่องใหม่</div>
+      <div class="text-h5 q-mb-lg">{{ isEdit ? 'แก้ไขรายการ' : 'เพิ่มเรื่องใหม่' }}</div>
 
       <q-form ref="myForm">
         <q-input v-model="title" dark outlined dense label="ชื่อเรื่อง" color="cyan-3"
@@ -33,8 +32,8 @@
         </div>
 
         <div class="q-mt-lg row q-gutter-md">
-          <q-btn no-caps unelevated class="act-btn act-on" label="เพิ่ม"
-            :loading="saving" @click="onSave" />
+          <q-btn no-caps unelevated class="act-btn act-on" :label="isEdit ? 'บันทึก' : 'เพิ่ม'"
+            :loading="saving" :disable="loading" @click="onSave" />
           <q-btn no-caps unelevated class="act-btn" label="ยกเลิก"
             @click="router.push({ name: 'main' })" />
         </div>
@@ -44,26 +43,50 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useWatchlistStore } from '@/stores/watchlist-store'
 import { normalizeLink } from '@/utils/link.js'
 
+const route = useRoute()
 const router = useRouter()
 const $q = useQuasar()
 const store = useWatchlistStore()
 
 const statusOptions = ['ยังไม่ได้ดู', 'กำลังดู', 'ดูจบแล้ว']
 
+// ถ้า URL มี id (/edit/:id) แปลว่าเป็นหน้าแก้ไข
+const id = route.params.id
+const isEdit = !!id
+
 const myForm = ref(null)
 const fileInput = ref(null)
 const title = ref('')
 const status = ref('ยังไม่ได้ดู')
-const image = ref('')   // Convet เป็น URL
+const image = ref('')   
 const link = ref('')
 const saving = ref(false)
+const loading = ref(false) // กำลังโหลดข้อมูลเดิม (โหมดแก้ไข)
 
+// โหมดแก้ไข: ดึงข้อมูลเดิมมาใส่ฟอร์ม
+onMounted(async () => {
+  if (!isEdit) return
+  loading.value = true
+  const data = await store.fetchOne(id)
+  loading.value = false
+  if (data) {
+    title.value = data.title || ''
+    status.value = data.status || 'ยังไม่ได้ดู'
+    image.value = data.image || ''
+    link.value = data.link || ''
+  } else {
+    $q.notify({ type: 'negative', message: 'ไม่พบรายการนี้' })
+    router.push({ name: 'main' })
+  }
+})
+
+// import image จาก pc
 const pickImage = () => fileInput.value.click()
 
 // fix รูปให้ยาวได้จำกัด แล้วแปลงเป็น JPEG
@@ -96,7 +119,7 @@ const onFileChange = async (e) => {
     return
   }
   try {
-    image.value = await resizeToDataUrl(file)
+    image.value = await resizeToDataUrl(file) // Convet เป็น URL
   } catch {
     $q.notify({ type: 'negative', message: 'อ่านรูปภาพไม่สำเร็จ' })
   }
@@ -134,11 +157,12 @@ const onSave = async () => {
     link: link.value
   }
 
-  const ok = await store.addItem(data)
+  // แก้ไข = PUT (ส่งครบทุก field) / เพิ่ม = POST
+  const ok = isEdit ? await store.updateItem(id, data) : await store.addItem(data)
   saving.value = false
 
   if (ok) {
-    $q.notify({ type: 'positive', message: 'เพิ่มรายการแล้ว' })
+    $q.notify({ type: 'positive', message: isEdit ? 'บันทึกแล้ว' : 'เพิ่มรายการแล้ว' })
     router.push({ name: 'main' })
   } else {
     $q.notify({ type: 'negative', message: store.errorMessage })

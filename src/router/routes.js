@@ -22,6 +22,12 @@ const routes = [
         meta: { requiresAuth: true }
       },
       {
+        path: 'edit/:id',
+        name: 'edit',
+        component: () => import('@/pages/FormPage.vue'),
+        meta: { requiresAuth: true }
+      },
+      {
         path: 'admin',
         name: 'admin',
         component: () => import('@/pages/AdminPage.vue'),

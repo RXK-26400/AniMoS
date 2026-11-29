@@ -35,7 +35,7 @@ const router = useRouter()
 const store = useWatchlistStore()
 const count = (val) => store.items.filter(i => i.status === val).length
 
-// เลือกรายการหมวดหมู่
+// นับรายการหมวดหมู่
 const cards = computed(() => [
   { label: 'รายการทั้งหมด', value: store.items.length },
   { label: 'ยังไม่ได้ดู', value: count('ยังไม่ได้ดู') },
@@ -47,7 +47,7 @@ const users = ref([])
 const usersLoading = ref(false)
 const usersError = ref('')
 
-// คอลัมน์
+// กรองข้อมูลที่จะแสดงในคอลัมน์ dashboard
 const columns = computed(() =>
   Object.keys(users.value[0] ?? {})
     .filter(k => !/password/i.test(k))
@@ -55,8 +55,10 @@ const columns = computed(() =>
 )
 
 onMounted(async () => {
+  // ดึงรายการจาก MockAPI
   store.fetchAll()
   usersLoading.value = true
+  // เรียก GET /users ของ API จาก auth.service.js
   try {
     const response = await getUsers()
     users.value = response.data.data ?? response.data
