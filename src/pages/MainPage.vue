@@ -259,8 +259,8 @@ onMounted(() => store.fetchAll())
 .f-active { background: #c0462d; }
 
 /* Grid ของโปสเตอร์ */
-.poster-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 28px; }
-.poster-card { background: #343b4d; display: flex; flex-direction: column; transition: box-shadow .15s; }
+.poster-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+.poster-card { min-width: 0; background: #343b4d; display: flex; flex-direction: column; transition: box-shadow .15s; }
 .poster-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .5); }
 .poster-main { cursor: pointer; }
 .poster-title { padding: 8px 12px; text-align: center; font-size: 1.15rem; background: #343b4d; }
@@ -276,12 +276,12 @@ onMounted(() => store.fetchAll())
 .st-done { background: #21ba45; }
 .poster-meta { font-size: .9rem; color: #aeb6c8; }
 
-/* ปุ่มแก้ไข / ลบ (ชิดล่างของการ์ด) */
+/* ปุ่มแก้ไข / ลบ */
 .poster-actions { margin-top: auto; display: flex; justify-content: flex-end; gap: 4px; padding: 6px 8px 8px; }
 
-@media (max-width: 1200px) { .poster-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1200px) { .poster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 800px) {
-  .poster-grid { grid-template-columns: repeat(2, 1fr); }
+  .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .search-input { flex-basis: 100%; }
 }
 </style>
