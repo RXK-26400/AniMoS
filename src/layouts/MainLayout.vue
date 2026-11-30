@@ -2,7 +2,7 @@
   <q-layout view="hHh lpR fFf" class="app-bg">
     <q-header class="app-header">
       <q-toolbar class="q-py-md q-px-lg">
-        <q-toolbar-title class="app-logo cursor-pointer" @click="goHome">AniMoS</q-toolbar-title>
+        <q-toolbar-title class="app-logo cursor-pointer" @click="goHome">AniMoS V.1.0.1</q-toolbar-title>
 
         <div v-if="authStore.isAuthenticated" class="row items-center q-gutter-md">
           <!-- ปุ่ม addmin แสดงเฉพาะตอน Lohin ในฐานะ admin -->
