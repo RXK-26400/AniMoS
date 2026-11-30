@@ -14,7 +14,7 @@
 
         <!-- ปีฉาย (ค.ศ.) ไม่บังคับกรอก -->
         <q-input v-model="year" dark outlined dense type="number" label="ปีฉาย (ค.ศ.)" color="cyan-3"
-          class="q-mt-sm" :rules="yearRules" />
+          class="q-mt-sm no-spin" :rules="yearRules" />
 
         <!-- แนว เลือกได้หลายอัน -->
         <q-select v-model="genres" dark outlined dense multiple use-chips :options="GENRES" label="แนว"
@@ -198,5 +198,9 @@ const onSave = async () => {
 .act-btn { background: #343b4d; color: #ffffff; border-radius: 12px; padding: 6px 22px; font-size: 1.05rem; }
 .act-on { background: #c0462d; }
 .link-chip { max-width: 100%; }
+
+.no-spin :deep(input[type=number]) { -moz-appearance: textfield; appearance: textfield; }
+.no-spin :deep(input[type=number]::-webkit-outer-spin-button),
+.no-spin :deep(input[type=number]::-webkit-inner-spin-button) { -webkit-appearance: none; margin: 0; }
 
 </style>
