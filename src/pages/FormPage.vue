@@ -12,6 +12,14 @@
         <q-select v-model="status" dark outlined dense :options="statusOptions" label="สถานะ"
           color="cyan-3" popup-content-class="bg-blue-grey-10 text-white" class="q-mt-sm" />
 
+        <!-- ปีฉาย (ค.ศ.) ไม่บังคับกรอก -->
+        <q-input v-model="year" dark outlined dense type="number" label="ปีฉาย (ค.ศ.)" color="cyan-3"
+          class="q-mt-sm" :rules="yearRules" />
+
+        <!-- แนว เลือกได้หลายอัน -->
+        <q-select v-model="genres" dark outlined dense multiple use-chips :options="GENRES" label="แนว"
+          color="cyan-3" popup-content-class="bg-blue-grey-10 text-white" class="q-mt-sm" />
+
         <!-- ปุ่มเพิ่มรูปภาพ / แนบลิงค์ -->
         <div class="row q-gutter-md q-mt-md">
           <q-btn no-caps unelevated class="act-btn" :class="{ 'act-on': !!image }" icon="image"
@@ -48,6 +56,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { useWatchlistStore } from '@/stores/watchlist-store'
 import { normalizeLink } from '@/utils/link.js'
+import { GENRES, MIN_YEAR, parseGenres, toYear } from '@/utils/genres.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -66,6 +75,16 @@ const title = ref('')
 const status = ref('ยังไม่ได้ดู')
 const image = ref('')   
 const link = ref('')
+const year = ref('')     // ปีฉาย ค.ศ. (เก็บเป็นข้อความในช่องกรอก ตอนบันทึกค่อยแปลงเป็นตัวเลข)
+const genres = ref([])   // แนวที่เลือก (อาร์เรย์)
+
+// ปีฉาย: ไม่บังคับ แต่ถ้ากรอกต้องเป็นปี ค.ศ. ตั้งแต่ MIN_YEAR ถึงปีปัจจุบัน + 2
+const maxYear = new Date().getFullYear() + 2
+const yearRules = [
+  (val) => val === '' || val === null || val === undefined ||
+    (Number.isInteger(Number(val)) && Number(val) >= MIN_YEAR && Number(val) <= maxYear) ||
+    `กรอกปี ค.ศ. ${MIN_YEAR}–${maxYear}`
+]
 const saving = ref(false)
 const loading = ref(false) // กำลังโหลดข้อมูลเดิม (โหมดแก้ไข)
 
@@ -80,6 +99,8 @@ onMounted(async () => {
     status.value = data.status || 'ยังไม่ได้ดู'
     image.value = data.image || ''
     link.value = data.link || ''
+    year.value = toYear(data.year) ?? ''
+    genres.value = parseGenres(data.genres)
   } else {
     $q.notify({ type: 'negative', message: 'ไม่พบรายการนี้' })
     router.push({ name: 'main' })
@@ -154,7 +175,9 @@ const onSave = async () => {
     title: title.value,
     status: status.value,
     image: image.value,
-    link: link.value
+    link: link.value,
+    year: year.value === '' || year.value === null ? null : Number(year.value),
+    genres: genres.value.join(',') // เก็บเป็นข้อความคั่นด้วยจุลภาค
   }
 
   // แก้ไข = PUT (ส่งครบทุก field) / เพิ่ม = POST
